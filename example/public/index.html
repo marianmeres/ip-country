@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>ip-country example</title>
+		<link rel="icon" href="data:," />
+		<!-- The import map is the whole frontend build: the server mounts node_modules/@marianmeres/* under /vendor. -->
+		<script type="importmap">
+			{
+				"imports": {
+					"@marianmeres/vanilla": "/vendor/vanilla/dist/mod.js",
+					"@marianmeres/vanilla-ui": "/vendor/vanilla-ui/dist/mod.js"
+				}
+			}
+		</script>
+		<link rel="stylesheet" href="/app.css" />
+		<script type="module" src="/app.js"></script>
+	</head>
+	<body>
+		<div id="app"></div>
+
+		<template id="tpl-app">
+			<main>
+				<h1>ip-country</h1>
+
+				<section class="vui-card">
+					<h2>Your request</h2>
+					<p class="country" data-ref="myCountry"></p>
+					<p>
+						<code data-ref="myIp"></code>
+						<span class="muted">from the source</span>
+						<code data-ref="source"></code>
+					</p>
+
+					<form data-on="submit:forge">
+						<div class="vui-field">
+							<label for="forged">Send a forged address</label>
+							<div class="vui-row">
+								<input id="forged" class="vui-input" name="ip" value="1.0.16.1" required />
+								<button type="submit" class="vui-btn">Send</button>
+								<button type="button" class="vui-btn vui-btn--ghost" data-on="click:reset">Reset</button>
+							</div>
+							<span class="vui-help" data-ref="forgeHelp"></span>
+						</div>
+					</form>
+				</section>
+
+				<section class="vui-card">
+					<h2>Look up an address</h2>
+					<form data-on="submit:lookup">
+						<div class="vui-field">
+							<label for="ip">IPv4 or IPv6</label>
+							<div class="vui-row">
+								<input id="ip" class="vui-input" name="ip" value="1.0.0.1" required />
+								<button type="submit" class="vui-btn vui-btn--primary">Look up</button>
+							</div>
+						</div>
+					</form>
+					<p class="vui-row">
+						<span class="muted">Try</span>
+						<button type="button" class="vui-btn" data-on="click:try" data-ip="::ffff:1.0.1.1">::ffff:1.0.1.1</button>
+						<button type="button" class="vui-btn" data-on="click:try" data-ip="1.0.128.1">1.0.128.1</button>
+						<button type="button" class="vui-btn" data-on="click:try" data-ip="192.168.1.1">192.168.1.1</button>
+						<button type="button" class="vui-btn" data-on="click:try" data-ip="not an address">not an address</button>
+					</p>
+					<div class="table">
+						<table class="vui-table" data-ref="table" hidden>
+							<thead>
+								<tr>
+									<th>Address</th>
+									<th>Answer</th>
+									<th>Country</th>
+								</tr>
+							</thead>
+							<tbody data-ref="rows"></tbody>
+						</table>
+					</div>
+				</section>
+
+				<footer class="muted">
+					<p>
+						<span data-ref="health"></span>
+						<span class="vui-badge vui-badge--warning" data-ref="stale" hidden>out of date</span>
+					</p>
+					<!-- The licence of the data asks for this link in every app that uses it. -->
+					<p>IP address data is powered by <a href="https://ipinfo.io">IPinfo</a>.</p>
+				</footer>
+			</main>
+		</template>
+
+		<template id="tpl-row">
+			<tr>
+				<td><code data-bind="text:ip"></code></td>
+				<td><code data-bind="text:code"></code></td>
+				<td data-bind="text:name"></td>
+			</tr>
+		</template>
+	</body>
+</html>

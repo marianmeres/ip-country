@@ -1,0 +1,78 @@
+/* Layout only. Colors and controls come from vanilla-ui's base layer. */
+
+:root {
+	color-scheme: light dark;
+}
+
+body {
+	margin: 0;
+	font:
+		1rem / 1.5 system-ui,
+		sans-serif;
+	background: var(--vui-background, Canvas);
+	color: var(--vui-foreground, CanvasText);
+}
+
+main {
+	max-width: 40rem;
+	margin: 0 auto;
+	padding: 1.5rem 1rem 3rem;
+}
+
+h1 {
+	margin: 0 0 1rem;
+	font-size: 1.5rem;
+}
+
+h2 {
+	margin: 0 0 0.5rem;
+	font-size: 1.125rem;
+}
+
+section {
+	margin-block-end: 1rem;
+	padding: 1rem;
+}
+
+code {
+	font-size: 0.9375rem;
+	overflow-wrap: anywhere;
+}
+
+.country {
+	margin: 0;
+	font-size: 1.5rem;
+}
+
+.muted {
+	color: var(--vui-muted-foreground, GrayText);
+}
+
+/* 14px is the floor for text a person reads */
+.vui-help,
+.vui-badge {
+	font-size: 0.875rem;
+}
+
+.vui-row > .vui-input {
+	flex: 1 1 12rem;
+	inline-size: auto;
+	min-inline-size: 0;
+}
+
+.table {
+	overflow-x: auto;
+}
+
+.vui-table {
+	inline-size: 100%;
+}
+
+/* an address is read as one piece, so a long one scrolls the table instead of wrapping */
+.vui-table code {
+	white-space: nowrap;
+}
+
+footer p {
+	margin: 0 0 0.25rem;
+}
