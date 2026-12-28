@@ -64,13 +64,17 @@ Nothing is watched after a rejection. A file that appears later needs a new call
 
 ### Health check
 
-`buildDate` tells when the loaded data was built. The database is updated daily, so an old date
-means that the download is broken:
+`buildDate` tells when the loaded data was built. An old date means that the download is
+broken:
 
 ```ts
 const ageInDays = (Date.now() - ipCountry.buildDate.getTime()) / 86_400_000;
-const healthy = ageInDays < 7;
+const healthy = ageInDays < 15;
 ```
+
+The number follows from the schedule of the download. IPinfo builds the database daily, so with
+the weekly download from [Deployment](#deployment) the data is up to 8 or 9 days old when all is
+well, and about a week older after one failed run. With another schedule, change the number.
 
 ## Client IP: choose one source
 
@@ -100,22 +104,40 @@ proxy_set_header X-Real-IP $remote_addr;
 1. Create a free [IPinfo](https://ipinfo.io) account and store its token as a secret on the
    server.
 
-2. Download the database daily with cron, to a temporary file in the same directory, and then
-   rename it over the live one. The rename means that an app never reads a half-written file.
+2. Install the download on the server: a [script](host/ipinfo-lite.sh) that needs only `sh` and
+   `curl`, and a systemd [service](host/ipinfo-lite.service) and
+   [timer](host/ipinfo-lite.timer) that run it every week. They are not in the npm package, so
+   get them from GitHub, and read them first, because they run as root:
 
     ```sh
-    #!/bin/sh
-    # /etc/cron.daily/ipinfo-lite
-    set -eu
-    . /etc/ipinfo.env # IPINFO_TOKEN=..., readable by root only
-    cd /srv/ipinfo
-    curl -fsSL -o ipinfo_lite.mmdb.tmp \
-      "https://ipinfo.io/data/ipinfo_lite.mmdb?token=$IPINFO_TOKEN"
-    mv ipinfo_lite.mmdb.tmp ipinfo_lite.mmdb
+    curl -fsSLO "https://raw.githubusercontent.com/marianmeres/ip-country/master/host/ipinfo-lite.{sh,service,timer}"
+
+    sudo install -d -m 755 /srv/ipinfo
+    sudo install -m 600 /dev/null /etc/ipinfo.env # empties it if it is there already
+    sudoedit /etc/ipinfo.env                      # IPINFO_TOKEN=...
+
+    sudo install -m 755 ipinfo-lite.sh /usr/local/bin/ipinfo-lite
+    sudo install -m 644 ipinfo-lite.service ipinfo-lite.timer /etc/systemd/system/
+    sudo systemctl daemon-reload
+    sudo systemctl start ipinfo-lite.service # the first download, and the proof of the token
+    sudo systemctl enable --now ipinfo-lite.timer
     ```
 
-    `-L` follows the redirect to the signed download URL. `-f` makes an error response fail the
-    script, so that it does not become the database.
+    Do not leave out the `start`: the timer alone waits for the next Sunday. To see when it runs
+    next, and what the last runs said:
+
+    ```sh
+    systemctl list-timers ipinfo-lite.timer
+    sudo journalctl -u ipinfo-lite.service
+    ```
+
+    The script downloads to a temporary file in the same directory, checks that it is a whole
+    database, and renames it over the live one, so an app never reads a half-written file. After
+    any failure the old file stays, and the service is `failed` until the next good run, which a
+    monitor of systemd units notices.
+
+    A host without systemd can run the same script from cron, with `IPINFO_TOKEN` in its
+    environment.
 
 3. Keep one copy per server and mount its **directory** into the containers, read-only.
    Mounting the single file would hide every replacement from the container.

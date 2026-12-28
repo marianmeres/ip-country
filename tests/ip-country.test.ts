@@ -31,7 +31,7 @@ async function fileOf(content: Buffer | string): Promise<string> {
 	return path;
 }
 
-/** What the README tells cron to do: a temporary file, renamed over the live one. */
+/** What host/ipinfo-lite.sh does: a temporary file, renamed over the live one. */
 async function replace(path: string, content: Buffer | string): Promise<void> {
 	await writeFile(`${path}.tmp`, content);
 	await rename(`${path}.tmp`, path);

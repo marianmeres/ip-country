@@ -77,8 +77,8 @@ app.get("/api/health", () => {
 	const buildDate = ipCountry?.buildDate ?? null;
 	return {
 		buildDate,
-		// the file is updated daily, so a week means that the download is broken
-		stale: buildDate === null || Date.now() - buildDate.getTime() > 7 * DAY,
+		// it is downloaded every week, so this old means that the download is broken
+		stale: buildDate === null || Date.now() - buildDate.getTime() > 15 * DAY,
 		sample: DB_PATH === SAMPLE,
 	};
 });

@@ -30,9 +30,11 @@ CLIENT_IP_SOURCE=x-real-ip pnpm run example
 Now the page can be in any country it likes. That is what happens to a real app that trusts a
 header its clients can reach.
 
-**The full database.** Download it as the [main README](../README.md#deployment) says, and:
+**The full database.** Download it with the [script for hosts](../host/ipinfo-lite.sh) and the
+token of your IPinfo account, and:
 
 ```sh
+IPINFO_TOKEN=... IPINFO_DIR=/path/to host/ipinfo-lite.sh
 IP_COUNTRY_DB=/path/to/ipinfo_lite.mmdb pnpm run example
 ```
 

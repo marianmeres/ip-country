@@ -23,6 +23,9 @@ src/client-ip.ts         getClientIp, CLIENT_IP_SOURCES
 tests/*.test.ts          node:test suites, import from ../src/index.ts, never from dist
 tests/mmdb.ts            minimal MMDB writer: builds the databases the tests need
 tests/fixtures/          IPinfo's own 100-network sample (CC BY 4.0, see its README.md)
+host/                    for a server, not for an app: the weekly download of the database, as an
+                         sh script and a systemd service and timer; tests/ipinfo-lite.test.ts runs
+                         the script; not in the npm package
 example/                 demino server + vanilla-ui page, no build step; tests/example.test.ts runs it
 dist/                    `tsc -p tsconfig.build.json` output; gitignored; the only code npm gets
 tmp/                     scratch, gitignored
@@ -60,7 +63,9 @@ Each of these has a test. Changing one is a breaking change.
    `pnpm run lint` is the read-only check CI runs.
 4. **One provider, no adapter layer** — the provider's field name is only in `countryCode()`.
 5. **The database is never in the repo or in the package**, and the library never downloads it.
-   The sample in `tests/fixtures/` is the exception, and it is not published.
+   The sample in `tests/fixtures/` is the exception, and it is not published. The download is
+   the script in `host/`, with only `sh` and `curl`. It has to work with the tools of Debian,
+   Alpine (BusyBox) and macOS, and its comments say what is easy to lose.
 6. **Tests need no token and no network.** They speed the polling up by mocking
    `fs.watchFile`, so `src/` has to call it as `fs.watchFile(…)` on the default import. A test
    that expects nothing to happen first waits with `settle()`.
@@ -75,13 +80,15 @@ Each of these has a test. Changing one is a breaking change.
 ## Out of Scope
 
 City, region, coordinates, timezone; VPN detection; country names, flags, currencies; framework
-middleware; a remote API fallback; storing results. Possible later: a CLI that downloads the
-database, ASN lookup, `x-forwarded-for` with a count of trusted proxies.
+middleware; a remote API fallback; storing results. Possible later: ASN lookup,
+`x-forwarded-for` with a count of trusted proxies.
 
 ## Before Making Changes
 
 - [ ] Add or extend a test in `tests/`, then run `pnpm run ci`
 - [ ] Changed `example/`? Look at the page too: the test covers the server, not the browser code
+- [ ] Changed the schedule in `host/`? The README's "Health check" and `example/server.ts`
+      have a number of days that follows from it
 - [ ] Keep this file, `README.md` and `API.md` in step with the code
 
 ## Documentation Index
