@@ -1,6 +1,6 @@
 {
   "name": "@marianmeres/ip-country",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "IP address in, ISO 3166-1 alpha-2 country code out. Offline lookups in a local IPinfo Lite database file that is reloaded when it is replaced, plus a client IP helper that trusts exactly one configured source.",
   "license": "MIT",
   "author": "Marian Meres",
